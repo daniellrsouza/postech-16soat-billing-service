@@ -1,0 +1,57 @@
+spring:
+  application:
+    name: billing-service
+  cloud:
+    aws:
+      region:
+        static: ${AWS_REGION:us-east-1}
+      # Local: LocalStack (docker compose). Na AWS fica vazio e o SDK usa o endpoint padrão.
+      endpoint: ${AWS_ENDPOINT_URL:}
+      sqs:
+        enabled: ${SAGA_SQS_ENABLED:true}
+      sns:
+        enabled: ${SAGA_SNS_ENABLED:true}
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/billing}
+    username: ${SPRING_DATASOURCE_USERNAME:billing}
+    password: ${SPRING_DATASOURCE_PASSWORD:billing}
+  jpa:
+    hibernate:
+      # Schema é responsabilidade do Flyway.
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+    locations: classpath:db/migration
+    connect-retries: 10
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  jwt:
+    # Mesmo segredo do os-service e da Lambda (Secret do Kubernetes na AWS).
+    secret: ${JWT_SECRET:uma-chave-local-de-desenvolvimento-com-32-caracteres}
+  saga:
+    # aws = SQS/SNS (LocalStack ou AWS). Os testes usam "memoria".
+    mensageria: ${SAGA_MENSAGERIA:aws}
+    fila-comandos: ${SAGA_FILA_BILLING_COMMANDS:billing-commands}
+    topico-eventos: ${SAGA_TOPICO_BILLING_EVENTS:billing-events}
+  mercadopago:
+    # mercadopago = API real com credenciais de TESTE; simulado = dev local sem credenciais.
+    modo: ${MERCADOPAGO_MODO:simulado}
+    base-url: ${MERCADOPAGO_BASE_URL:https://api.mercadopago.com}
+    access-token: ${MERCADOPAGO_ACCESS_TOKEN:}
+    notification-url: ${MERCADOPAGO_NOTIFICATION_URL:}
+    back-url: ${MERCADOPAGO_BACK_URL:}
+    webhook-secret: ${MERCADOPAGO_WEBHOOK_SECRET:}

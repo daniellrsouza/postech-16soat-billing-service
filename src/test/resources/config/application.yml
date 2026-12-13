@@ -1,0 +1,14 @@
+spring:
+  cloud:
+    aws:
+      sqs:
+        enabled: false
+      sns:
+        enabled: false
+app:
+  jwt:
+    secret: segredo-de-teste-com-pelo-menos-32-caracteres
+  saga:
+    mensageria: memoria
+  mercadopago:
+    modo: simulado
