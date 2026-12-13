@@ -1,0 +1,21 @@
+# Escala só por CPU: a JVM ocupa a memória reservada mesmo sem carga e não a
+# devolve, então memória não é sinal de demanda. Máximo 4 (e não 6 como na
+# Fase 3) porque agora são 3 serviços nos mesmos 2 nós do lab.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: billing-service
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: billing-service
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

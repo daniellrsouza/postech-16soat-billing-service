@@ -1,0 +1,45 @@
+# Homologação: namespace homolog (criado pelo infra-k8s), 1 réplica (orçamento
+# do lab), NodePort 30083.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: homolog
+
+resources:
+  - ../../base
+
+labels:
+  - pairs:
+      environment: homolog
+    includeSelectors: false
+
+replicas:
+  - name: billing-service
+    count: 1
+
+patches:
+  - target:
+      kind: Service
+      name: billing-service
+    patch: |-
+      - op: replace
+        path: /spec/ports/0/nodePort
+        value: 30083
+  # Com 1 réplica, o PDB não pode exigir 1 disponível (bloquearia drenar o nó).
+  - target:
+      kind: PodDisruptionBudget
+      name: billing-service
+    patch: |-
+      - op: replace
+        path: /spec/minAvailable
+        value: 0
+
+configMapGenerator:
+  - name: billing-service-config
+    behavior: merge
+    literals:
+      - APP_ENVIRONMENT=homolog
+      - NEW_RELIC_APP_NAME=billing-service (homolog)
+      - NEW_RELIC_LABELS=environment:homolog;service:billing-service
+      - SAGA_FILA_BILLING_COMMANDS=homolog-billing-commands
+      - SAGA_TOPICO_BILLING_EVENTS=homolog-billing-events

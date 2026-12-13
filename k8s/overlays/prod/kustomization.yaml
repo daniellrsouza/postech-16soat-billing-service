@@ -1,0 +1,25 @@
+# Produção: namespace prod (criado pelo infra-k8s), HPA de 2 a 4 réplicas,
+# NodePort 30082 (padrão da base).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: prod
+
+resources:
+  - ../../base
+  - hpa.yaml
+
+labels:
+  - pairs:
+      environment: prod
+    includeSelectors: false
+
+configMapGenerator:
+  - name: billing-service-config
+    behavior: merge
+    literals:
+      - APP_ENVIRONMENT=prod
+      - NEW_RELIC_APP_NAME=billing-service (prod)
+      - NEW_RELIC_LABELS=environment:prod;service:billing-service
+      - SAGA_FILA_BILLING_COMMANDS=prod-billing-commands
+      - SAGA_TOPICO_BILLING_EVENTS=prod-billing-events

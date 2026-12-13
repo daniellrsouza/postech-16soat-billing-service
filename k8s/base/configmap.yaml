@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: billing-service-config
+data:
+  FLYWAY_ENABLED: "true"
+  SAGA_MENSAGERIA: aws
+  # Checkout Pro em sandbox (D8). Token, segredo do webhook e URLs vêm do Secret.
+  MERCADOPAGO_MODO: mercadopago
+  MERCADOPAGO_BASE_URL: https://api.mercadopago.com
+  SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE: "4"
+  SPRING_DATASOURCE_HIKARI_MINIMUMIDLE: "1"
+  # Pods usam as credenciais da LabRole do nó via IMDS (hop limit 2 no
+  # launch template do infra-k8s); não há IRSA no AWS Academy.
+  AWS_REGION: us-east-1
+  LOGGING_LEVEL_ROOT: INFO
+  LOGGING_LEVEL_COM_FIAP: INFO
+  # Logs JSON (ECS) com os campos do MDC, incluindo o correlationId da saga.
+  LOGGING_STRUCTURED_FORMAT_CONSOLE: ecs
+  # Atrás do API Gateway e do NLB: usa X-Forwarded-Proto/Host para gerar URLs
+  # (ex.: o servidor https:// anunciado pelo OpenAPI/Swagger).
+  SERVER_FORWARD_HEADERS_STRATEGY: framework
