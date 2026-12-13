@@ -52,10 +52,10 @@ Não é versionado: o pipeline o cria em cada deploy.
 
 | Chave | Origem |
 |---|---|
-| `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` | SSM (`/tech-challenge/shared/db-host`, `/tech-challenge/<env>/billing/db-*`) |
+| `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` | SSM (`/tech-challenge/shared/db-host`, `/tech-challenge/<env>/billing-db-name`, `billing-db-user`, `billing-db-password`) |
 | `JWT_SECRET` | SSM (`/tech-challenge/<env>/jwt-secret`), o mesmo do os-service e da Lambda |
 | `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET` | GitHub Secrets (credenciais de teste do Mercado Pago) |
-| `MERCADOPAGO_NOTIFICATION_URL`, `MERCADOPAGO_BACK_URL` | Montadas pelo pipeline a partir da URL do API Gateway do ambiente |
+| `MERCADOPAGO_NOTIFICATION_URL` | Montada pelo pipeline: URL do API Gateway do ambiente + `/api/public/pagamentos/webhook` |
 | `NEW_RELIC_LICENSE_KEY` | GitHub Secrets |
 
 ## Validar localmente
